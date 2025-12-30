@@ -2,7 +2,7 @@ import { useState } from 'react';
 import ScriptForm from '@/components/ScriptForm';
 import ScriptResults from '@/components/ScriptResults';
 import CreativeEffects from '@/components/CreativeEffects';
-import { generateScriptIdeas } from '@/utils/scriptGenerator';
+import { generateScriptsWithAI } from '@/utils/api';
 import { toast } from 'sonner';
 
 export const ScriptGenerator = ({ generatedScripts, setGeneratedScripts }) => {
@@ -12,19 +12,21 @@ export const ScriptGenerator = ({ generatedScripts, setGeneratedScripts }) => {
     setIsGenerating(true);
     
     try {
-      // Simulate AI generation delay
-      await new Promise(resolve => setTimeout(resolve, 2000));
+      // Call real AI API
+      toast.info('Generating scripts with Gemini AI...', {
+        description: 'This may take a few seconds.',
+      });
       
-      // Generate script ideas
-      const scripts = generateScriptIdeas(formData);
+      const scripts = await generateScriptsWithAI(formData);
       setGeneratedScripts(scripts);
       
-      toast.success('Script ideas generated successfully!', {
-        description: `Generated ${scripts.length} unique script ideas.`,
+      toast.success('AI-powered scripts generated!', {
+        description: `Generated ${scripts.length} unique creative script ideas using Gemini 2.5.`,
       });
     } catch (error) {
+      console.error('Generation error:', error);
       toast.error('Generation failed', {
-        description: 'Something went wrong. Please try again.',
+        description: error.response?.data?.detail || 'Failed to connect to AI service. Please try again.',
       });
     } finally {
       setIsGenerating(false);
