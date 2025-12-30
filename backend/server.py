@@ -1,4 +1,4 @@
-from fastapi import FastAPI, APIRouter
+from fastapi import FastAPI, APIRouter, HTTPException
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
@@ -6,9 +6,11 @@ import os
 import logging
 from pathlib import Path
 from pydantic import BaseModel, Field, ConfigDict
-from typing import List
+from typing import List, Optional
 import uuid
 from datetime import datetime, timezone
+import json
+from emergentintegrations.llm.chat import LlmChat, UserMessage
 
 
 ROOT_DIR = Path(__file__).parent
@@ -37,10 +39,32 @@ class StatusCheck(BaseModel):
 class StatusCheckCreate(BaseModel):
     client_name: str
 
+class ScriptScene(BaseModel):
+    scene_number: int
+    duration_seconds: int
+    description: str
+    character_actions: str
+    on_screen_text: str
+    dialogue_or_voiceover: str
+
+class ScriptIdea(BaseModel):
+    script_title: str
+    mode: str
+    tone: str
+    visual_style: str
+    scenes: List[ScriptScene]
+
+class ScriptGenerationRequest(BaseModel):
+    mode: str  # 'birthday' or 'event'
+    primaryName: str
+    guestCharacter: Optional[str] = ""
+    visualStyle: str  # 'cartoon', 'semi-realistic', 'cinematic', 'anime'
+    tone: str  # 'fun', 'dramatic', 'wholesome', 'professional', 'over-the-top'
+
 # Add your routes to the router instead of directly to app
 @api_router.get("/")
 async def root():
-    return {"message": "Hello World"}
+    return {"message": "AI Video Script Generator API"}
 
 @api_router.post("/status", response_model=StatusCheck)
 async def create_status_check(input: StatusCheckCreate):
@@ -65,6 +89,113 @@ async def get_status_checks():
             check['timestamp'] = datetime.fromisoformat(check['timestamp'])
     
     return status_checks
+
+@api_router.post("/generate-scripts")
+async def generate_scripts(request: ScriptGenerationRequest):
+    """
+    Generate creative video scripts using Gemini AI
+    """
+    try:
+        # Get Gemini API key from environment
+        gemini_api_key = os.environ.get('GEMINI_API_KEY')
+        if not gemini_api_key:
+            raise HTTPException(status_code=500, detail="Gemini API key not configured")
+        
+        # Initialize Gemini chat
+        chat = LlmChat(
+            api_key=gemini_api_key,
+            session_id=f"script-gen-{uuid.uuid4()}",
+            system_message="""You are a creative video script writer specializing in short-form video content.
+You create engaging, dynamic scripts for AI-generated videos.
+Always respond with valid JSON format containing script ideas."""
+        ).with_model("gemini", "gemini-2.5-flash")
+        
+        # Create the prompt for script generation
+        prompt = f"""Generate 2-3 unique and creative video script ideas for the following requirements:
+
+Mode: {request.mode.upper()}
+Primary Character/Subject: {request.primaryName}
+Guest Character: {request.guestCharacter if request.guestCharacter else 'Optional special guest'}
+Visual Style: {request.visualStyle}
+Tone: {request.tone}
+
+Each script should have:
+- A creative title
+- Exactly 3 scenes
+- Each scene should be 5-8 seconds long
+- Rich descriptions suitable for AI video generation
+- Character actions and emotions
+- On-screen text where appropriate
+- Dialogue or voiceover
+
+IMPORTANT: Return ONLY valid JSON in this exact format:
+{{
+  "scripts": [
+    {{
+      "script_title": "Title of the script",
+      "mode": "{request.mode.capitalize()}",
+      "tone": "{request.tone.capitalize()}",
+      "visual_style": "{request.visualStyle.replace('-', ' ').title()}",
+      "scenes": [
+        {{
+          "scene_number": 1,
+          "duration_seconds": 6,
+          "description": "Detailed scene description",
+          "character_actions": "What the characters do",
+          "on_screen_text": "Text to display",
+          "dialogue_or_voiceover": "Spoken dialogue"
+        }}
+      ]
+    }}
+  ]
+}}
+
+Make the scripts creative, engaging, and suitable for a {request.tone} {request.visualStyle} style video."""
+
+        # Send message to Gemini
+        user_message = UserMessage(text=prompt)
+        response = await chat.send_message(user_message)
+        
+        # Parse the response
+        try:
+            # Try to extract JSON from the response
+            response_text = response.strip()
+            
+            # Remove markdown code blocks if present
+            if response_text.startswith('```json'):
+                response_text = response_text[7:]
+            if response_text.startswith('```'):
+                response_text = response_text[3:]
+            if response_text.endswith('```'):
+                response_text = response_text[:-3]
+            
+            response_text = response_text.strip()
+            
+            # Parse JSON
+            parsed_response = json.loads(response_text)
+            
+            # Extract scripts array
+            scripts = parsed_response.get('scripts', [])
+            
+            if not scripts:
+                raise ValueError("No scripts generated")
+            
+            return {"scripts": scripts}
+            
+        except json.JSONDecodeError as e:
+            logger.error(f"Failed to parse Gemini response as JSON: {e}")
+            logger.error(f"Response was: {response}")
+            raise HTTPException(
+                status_code=500,
+                detail="Failed to parse AI response. Please try again."
+            )
+        
+    except Exception as e:
+        logger.error(f"Error generating scripts: {str(e)}")
+        raise HTTPException(
+            status_code=500,
+            detail=f"Failed to generate scripts: {str(e)}"
+        )
 
 # Include the router in the main app
 app.include_router(api_router)
