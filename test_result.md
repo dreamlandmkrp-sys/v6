@@ -101,3 +101,63 @@
 #====================================================================================================
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
+
+user_problem_statement: "AI Video Script Generator - User reported 'Generation Failed. cannot connect to ai services, is that an api key issue'. Need to diagnose and fix the AI service connection issue."
+
+backend:
+  - task: "Gemini AI Integration - emergentintegrations library installation"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: false
+        agent: "user"
+        comment: "User reported: Generation Failed. cannot connect to ai services, is that an api key issue"
+      - working: true
+        agent: "main"
+        comment: "Fixed: emergentintegrations library was not installed. Installed using pip with --extra-index-url. Backend now starts successfully."
+
+  - task: "API endpoint /api/generate-scripts - Gemini 2.5 Flash integration"
+    implemented: true
+    working: "NA"
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Need to test if API endpoint works correctly with the Gemini API key. API key is present in .env file."
+
+frontend:
+  - task: "Script generation form and results display"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/components/ScriptGenerator.jsx"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: false
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Frontend should work once backend API is confirmed working"
+
+metadata:
+  created_by: "main_agent"
+  version: "1.0"
+  test_sequence: 1
+  run_ui: false
+
+test_plan:
+  current_focus:
+    - "API endpoint /api/generate-scripts - Gemini 2.5 Flash integration"
+  stuck_tasks: []
+  test_all: false
+  test_priority: "high_first"
+
+agent_communication:
+  - agent: "main"
+    message: "Fixed emergentintegrations installation issue. Backend and frontend services are now running. Need to test the /api/generate-scripts endpoint to verify Gemini API integration is working properly."
