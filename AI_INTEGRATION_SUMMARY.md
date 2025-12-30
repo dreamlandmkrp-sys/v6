@@ -128,7 +128,7 @@ Each with detailed, cinematic descriptions suitable for AI video generation.
 
 **Backend URL (Frontend):**
 ```
-REACT_APP_BACKEND_URL=https://seamlessflow.preview.emergentagent.com
+REACT_APP_BACKEND_URL=https://connection-repair-6.preview.emergentagent.com
 ```
 
 **Model Configuration:**
