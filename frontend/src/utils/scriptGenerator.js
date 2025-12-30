@@ -1,3 +1,10 @@
+// ⚠️ DEPRECATED: This file contains mock/static templates that are NO LONGER USED
+// The application now uses real AI (Gemini 2.5) via the backend API
+// See: /app/frontend/src/utils/api.js and /app/backend/server.py
+//
+// This file is kept for reference only. All script generation now happens
+// through the POST /api/generate-scripts endpoint using real AI.
+
 // Mock AI script generation logic
 // In production, this would call an actual AI API
 
