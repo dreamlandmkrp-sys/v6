@@ -121,12 +121,29 @@ Tone: {request.tone}
 
 Each script should have:
 - A creative title
-- Exactly 3 scenes
+- Exactly 3 scenes that flow seamlessly into each other
 - Each scene should be 5-8 seconds long
 - Rich descriptions suitable for AI video generation
 - Character actions and emotions
 - On-screen text where appropriate
 - Dialogue or voiceover
+
+CRITICAL SCENE CONTINUITY REQUIREMENTS:
+1. The scenes MUST be part of ONE CONTINUOUS STORY - not disconnected events
+2. Each scene should naturally flow into the next scene with smooth transitions
+3. The ENDING of Scene 1 should logically connect to the BEGINNING of Scene 2
+4. The ENDING of Scene 2 should logically connect to the BEGINNING of Scene 3
+5. Maintain consistent environment, character positioning, and context throughout all 3 scenes
+6. Think of it as a continuous 15-20 second video cut into 3 parts, not 3 separate videos
+7. Each scene description should include BOTH:
+   - How the scene begins (continuing from previous scene)
+   - How the scene ends (setting up the next scene)
+
+EXAMPLE OF GOOD CONTINUITY:
+Scene 1 END: "Sarah reaches for the door handle with anticipation"
+Scene 2 START: "Sarah opens the door and steps inside the decorated room"
+Scene 2 END: "Friends jump out from behind furniture, arms raised"
+Scene 3 START: "Sarah's shocked expression transforms into a huge smile as she sees everyone"
 
 IMPORTANT: Return ONLY valid JSON in this exact format:
 {{
@@ -140,8 +157,8 @@ IMPORTANT: Return ONLY valid JSON in this exact format:
         {{
           "scene_number": 1,
           "duration_seconds": 6,
-          "description": "Detailed scene description",
-          "character_actions": "What the characters do",
+          "description": "Detailed scene description that shows how it STARTS and how it ENDS (to connect to scene 2)",
+          "character_actions": "What the characters do throughout the scene",
           "on_screen_text": "Text to display",
           "dialogue_or_voiceover": "Spoken dialogue"
         }}
@@ -150,7 +167,7 @@ IMPORTANT: Return ONLY valid JSON in this exact format:
   ]
 }}
 
-Make the scripts creative, engaging, and suitable for a {request.tone} {request.visualStyle} style video."""
+Make the scripts creative, engaging, and suitable for a {request.tone} {request.visualStyle} style video with SEAMLESS SCENE TRANSITIONS."""
 
         # Send message to Gemini
         user_message = UserMessage(text=prompt)
