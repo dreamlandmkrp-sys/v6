@@ -30,7 +30,7 @@ export const ScriptForm = ({ onGenerate, isGenerating }) => {
       primaryName: '',
       dateOfBirth: '',
       guestCharacter: '',
-      visualStyle: 'cartoon',
+      visualStyle: 'semi-realistic',
       tone: 'fun',
     });
   };
