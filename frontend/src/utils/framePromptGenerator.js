@@ -40,7 +40,7 @@ const COMPOSITION_STYLES = {
 export function generateStartFramePrompt(scene, visualStyle, tone) {
   const cameraAngle = getRandomElement(CAMERA_ANGLES);
   const lighting = LIGHTING_STYLES[tone] || LIGHTING_STYLES.fun;
-  const composition = COMPOSITION_STYLES[visualStyle] || COMPOSITION_STYLES.cartoon;
+  const composition = COMPOSITION_STYLES[visualStyle] || COMPOSITION_STYLES['semi-realistic'];
   
   // Extract the opening moment/action from scene description
   const openingMoment = extractOpeningMoment(scene.description);
@@ -64,7 +64,7 @@ export function generateStartFramePrompt(scene, visualStyle, tone) {
 export function generateFinalFramePrompt(scene, visualStyle, tone) {
   const cameraAngle = 'medium shot';
   const lighting = LIGHTING_STYLES[tone] || LIGHTING_STYLES.fun;
-  const composition = COMPOSITION_STYLES[visualStyle] || COMPOSITION_STYLES.cartoon;
+  const composition = COMPOSITION_STYLES[visualStyle] || COMPOSITION_STYLES['semi-realistic'];
   
   // Extract the conclusion/result from scene description
   const endingMoment = extractEndingMoment(scene.description);
