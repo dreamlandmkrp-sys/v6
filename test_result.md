@@ -166,5 +166,9 @@ test_plan:
 agent_communication:
   - agent: "main"
     message: "Fixed emergentintegrations installation issue. Backend and frontend services are now running. Need to test the /api/generate-scripts endpoint to verify Gemini API integration is working properly."
+  - agent: "main"
+    message: "Applied two critical improvements based on user feedback:
+    1. FRAME PROMPTS FIX: Rewrote framePromptGenerator.js to focus on STATIC KEYFRAME IMAGES instead of video motion. Removed camera movement references, added scene-consistent details, and made prompts extract start/end moments directly from scene descriptions.
+    2. SCENE CONTINUITY FIX: Updated backend Gemini prompt to enforce seamless scene transitions. Added explicit instructions for scene flow, continuity requirements, and examples. Now scenes connect logically with end of scene N leading naturally to start of scene N+1."
   - agent: "testing"
     message: "BACKEND TESTING COMPLETE: All high-priority backend API tests passed successfully. Gemini AI integration is fully functional. Created comprehensive test suite (/app/backend_test.py) that validates: 1) Health check endpoint, 2) Script generation with Gemini 2.5 Flash (generates creative scripts in ~10 seconds), 3) Error handling. API key authentication working, no connection issues. User's original problem 'Generation Failed. cannot connect to ai services' has been resolved. Backend APIs are ready for production use."
