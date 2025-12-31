@@ -165,6 +165,222 @@ def test_generate_scripts_endpoint():
         print(f"   ❌ Request failed: {e}")
         return False
 
+def test_scene_continuity(script: Dict[Any, Any]):
+    """Test the scene continuity improvements from the review request"""
+    print("   🎬 Analyzing Scene Continuity and Flow...")
+    
+    scenes = script.get("scenes", [])
+    if len(scenes) < 3:
+        print(f"   ❌ Expected 3 scenes, got {len(scenes)}")
+        return False
+    
+    print(f"   📋 Script: '{script.get('script_title', 'Unknown')}'")
+    print(f"   🎭 Mode: {script.get('mode', 'Unknown')} | Tone: {script.get('tone', 'Unknown')}")
+    
+    continuity_issues = []
+    
+    # Analyze each scene for continuity markers
+    for i, scene in enumerate(scenes, 1):
+        scene_desc = scene.get("description", "").lower()
+        char_actions = scene.get("character_actions", "").lower()
+        
+        print(f"\n   📝 Scene {i} ({scene.get('duration_seconds', 0)}s):")
+        print(f"      Description: {scene.get('description', 'N/A')[:100]}...")
+        print(f"      Actions: {scene.get('character_actions', 'N/A')[:80]}...")
+        
+        # Check for transition words/phrases that indicate continuity
+        transition_words = [
+            "continues", "then", "next", "after", "following", "meanwhile", 
+            "suddenly", "as", "while", "during", "immediately", "now",
+            "opens", "enters", "steps", "moves", "turns", "reaches"
+        ]
+        
+        has_transitions = any(word in scene_desc or word in char_actions for word in transition_words)
+        if has_transitions:
+            print(f"      ✅ Contains transition indicators")
+        else:
+            print(f"      ⚠️  Limited transition indicators")
+    
+    # Test specific continuity requirements from review request
+    print(f"\n   🔍 SCENE CONTINUITY ANALYSIS:")
+    
+    # Check Scene 1 → Scene 2 connection
+    scene1_desc = scenes[0].get("description", "").lower()
+    scene1_actions = scenes[0].get("character_actions", "").lower()
+    scene2_desc = scenes[1].get("description", "").lower()
+    scene2_actions = scenes[1].get("character_actions", "").lower()
+    
+    # Look for connecting elements between scenes
+    scene1_end_elements = extract_scene_end_elements(scenes[0])
+    scene2_start_elements = extract_scene_start_elements(scenes[1])
+    
+    print(f"      Scene 1 ending elements: {scene1_end_elements}")
+    print(f"      Scene 2 starting elements: {scene2_start_elements}")
+    
+    # Check for logical flow
+    if check_scene_connection(scenes[0], scenes[1]):
+        print(f"      ✅ Scene 1 → Scene 2: Good continuity flow")
+    else:
+        print(f"      ❌ Scene 1 → Scene 2: Potential continuity gap")
+        continuity_issues.append("Scene 1-2 transition")
+    
+    # Check Scene 2 → Scene 3 connection
+    scene3_desc = scenes[2].get("description", "").lower()
+    scene3_actions = scenes[2].get("character_actions", "").lower()
+    
+    scene2_end_elements = extract_scene_end_elements(scenes[1])
+    scene3_start_elements = extract_scene_start_elements(scenes[2])
+    
+    print(f"      Scene 2 ending elements: {scene2_end_elements}")
+    print(f"      Scene 3 starting elements: {scene3_start_elements}")
+    
+    if check_scene_connection(scenes[1], scenes[2]):
+        print(f"      ✅ Scene 2 → Scene 3: Good continuity flow")
+    else:
+        print(f"      ❌ Scene 2 → Scene 3: Potential continuity gap")
+        continuity_issues.append("Scene 2-3 transition")
+    
+    # Overall story flow assessment
+    print(f"\n   📖 STORY FLOW ASSESSMENT:")
+    
+    # Check if scenes tell one continuous story
+    all_descriptions = " ".join([s.get("description", "") for s in scenes])
+    story_coherence_score = assess_story_coherence(scenes)
+    
+    print(f"      Story coherence score: {story_coherence_score}/10")
+    
+    if story_coherence_score >= 7:
+        print(f"      ✅ Scenes tell ONE continuous story")
+    elif story_coherence_score >= 5:
+        print(f"      ⚠️  Moderate story continuity (some disconnects)")
+    else:
+        print(f"      ❌ Scenes appear disconnected")
+        continuity_issues.append("Overall story flow")
+    
+    # Final assessment
+    if len(continuity_issues) == 0:
+        print(f"\n   🎉 SCENE CONTINUITY: EXCELLENT - All improvements working!")
+        return True
+    elif len(continuity_issues) <= 1:
+        print(f"\n   ✅ SCENE CONTINUITY: GOOD - Minor issues: {', '.join(continuity_issues)}")
+        return True
+    else:
+        print(f"\n   ❌ SCENE CONTINUITY: NEEDS WORK - Issues: {', '.join(continuity_issues)}")
+        return False
+
+def extract_scene_end_elements(scene: Dict[Any, Any]) -> str:
+    """Extract elements that suggest how a scene ends"""
+    desc = scene.get("description", "")
+    actions = scene.get("character_actions", "")
+    
+    # Look for ending indicators
+    end_words = ["reaches", "approaches", "opens", "prepares", "about to", "ready to", "steps toward"]
+    
+    for word in end_words:
+        if word in desc.lower():
+            return f"Action: {word}"
+        if word in actions.lower():
+            return f"Character: {word}"
+    
+    # Extract last sentence/phrase
+    sentences = desc.split('. ')
+    if sentences:
+        return f"Ending: {sentences[-1][:50]}..."
+    
+    return "No clear ending indicator"
+
+def extract_scene_start_elements(scene: Dict[Any, Any]) -> str:
+    """Extract elements that suggest how a scene starts"""
+    desc = scene.get("description", "")
+    actions = scene.get("character_actions", "")
+    
+    # Look for starting indicators
+    start_words = ["opens", "enters", "steps", "begins", "starts", "continues", "now", "then"]
+    
+    for word in start_words:
+        if word in desc.lower():
+            return f"Action: {word}"
+        if word in actions.lower():
+            return f"Character: {word}"
+    
+    # Extract first sentence/phrase
+    sentences = desc.split('. ')
+    if sentences:
+        return f"Starting: {sentences[0][:50]}..."
+    
+    return "No clear starting indicator"
+
+def check_scene_connection(scene1: Dict[Any, Any], scene2: Dict[Any, Any]) -> bool:
+    """Check if two scenes have logical connection"""
+    scene1_text = (scene1.get("description", "") + " " + scene1.get("character_actions", "")).lower()
+    scene2_text = (scene2.get("description", "") + " " + scene2.get("character_actions", "")).lower()
+    
+    # Look for connecting elements
+    connection_indicators = [
+        # Physical continuity
+        ("door", "opens"), ("reaches", "grabs"), ("approaches", "arrives"),
+        ("prepares", "begins"), ("about to", "starts"), ("steps", "enters"),
+        # Emotional continuity  
+        ("anticipation", "surprise"), ("excitement", "joy"), ("nervous", "relieved"),
+        # Action continuity
+        ("walks", "arrives"), ("calls", "answers"), ("looks", "sees")
+    ]
+    
+    for indicator1, indicator2 in connection_indicators:
+        if indicator1 in scene1_text and indicator2 in scene2_text:
+            return True
+    
+    # Check for shared elements (characters, locations, objects)
+    scene1_words = set(scene1_text.split())
+    scene2_words = set(scene2_text.split())
+    
+    # Remove common words
+    common_words = {"the", "a", "an", "and", "or", "but", "in", "on", "at", "to", "for", "of", "with", "by"}
+    scene1_words -= common_words
+    scene2_words -= common_words
+    
+    shared_elements = scene1_words.intersection(scene2_words)
+    
+    # If scenes share 2+ meaningful words, likely connected
+    return len(shared_elements) >= 2
+
+def assess_story_coherence(scenes: List[Dict[Any, Any]]) -> int:
+    """Assess overall story coherence on a scale of 1-10"""
+    score = 5  # Base score
+    
+    # Check for character consistency
+    all_text = " ".join([s.get("description", "") + " " + s.get("character_actions", "") for s in scenes])
+    
+    # Positive indicators
+    if "birthday" in all_text.lower():
+        score += 1  # Theme consistency
+    
+    # Check for progression words
+    progression_words = ["first", "then", "next", "finally", "after", "before", "during"]
+    if any(word in all_text.lower() for word in progression_words):
+        score += 1
+    
+    # Check for emotional arc
+    emotions = ["excited", "surprised", "happy", "joy", "celebration", "anticipation"]
+    emotion_count = sum(1 for emotion in emotions if emotion in all_text.lower())
+    if emotion_count >= 2:
+        score += 1
+    
+    # Check scene length consistency (good pacing)
+    durations = [s.get("duration_seconds", 0) for s in scenes]
+    if all(5 <= d <= 8 for d in durations):
+        score += 1
+    
+    # Penalty for disconnected scenes
+    if len(scenes) >= 2:
+        connections = sum(1 for i in range(len(scenes)-1) if check_scene_connection(scenes[i], scenes[i+1]))
+        if connections == len(scenes) - 1:
+            score += 1  # All scenes connected
+        elif connections == 0:
+            score -= 2  # No connections
+    
+    return max(1, min(10, score))
+
 def test_invalid_request():
     """Test error handling with invalid request"""
     print("\n🔍 Testing POST /api/generate-scripts (Invalid Request)")
