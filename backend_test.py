@@ -8,7 +8,7 @@ import requests
 import json
 import time
 import sys
-from typing import Dict, Any
+from typing import Dict, Any, List
 
 # Backend URL from frontend .env
 BACKEND_URL = "https://connection-repair-6.preview.emergentagent.com/api"
