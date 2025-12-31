@@ -183,6 +183,7 @@ function getToneColorGrading(tone) {
     dramatic: 'desaturated with accent colors, teal and orange color scheme, high contrast',
     wholesome: 'warm pastel tones, soft highlights, comforting palette',
     professional: 'neutral balanced colors, corporate blue accents, clean palette',
+    // Legacy fallback (kept for backward compatibility)
     'over-the-top': 'hyper-saturated colors, neon accents, explosive color palette'
   };
   
