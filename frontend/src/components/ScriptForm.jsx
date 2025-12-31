@@ -120,10 +120,8 @@ export const ScriptForm = ({ onGenerate, isGenerating }) => {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="cartoon">Cartoon</SelectItem>
                 <SelectItem value="semi-realistic">Semi-realistic</SelectItem>
                 <SelectItem value="cinematic">Cinematic</SelectItem>
-                <SelectItem value="anime">Anime</SelectItem>
               </SelectContent>
             </Select>
           </div>
