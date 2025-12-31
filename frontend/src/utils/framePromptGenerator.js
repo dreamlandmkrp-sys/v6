@@ -21,10 +21,11 @@ const LIGHTING_STYLES = {
 };
 
 const COMPOSITION_STYLES = {
-  cartoon: 'stylized cartoon composition with bold outlines, exaggerated proportions, vibrant flat colors',
   'semi-realistic': 'balanced realistic composition with subtle stylization, painterly quality',
   cinematic: 'cinematic widescreen composition, rule of thirds, dramatic depth of field',
-  anime: 'anime composition with dramatic perspective, vibrant colors, expressive character design'
+  // Legacy fallbacks (kept for backward compatibility)
+  cartoon: 'stylized composition with bold outlines, exaggerated proportions, vibrant flat colors',
+  anime: 'stylized composition with dramatic perspective, vibrant colors, expressive character design'
 };
 
 /**
