@@ -17,6 +17,7 @@ const LIGHTING_STYLES = {
   dramatic: 'dramatic chiaroscuro lighting with strong contrast and shadows',
   wholesome: 'soft, natural golden hour lighting with gentle shadows',
   professional: 'studio lighting, balanced and clean, even illumination',
+  // Legacy fallback (kept for backward compatibility)
   'over-the-top': 'dynamic volumetric lighting with lens flares and dramatic highlights'
 };
 
