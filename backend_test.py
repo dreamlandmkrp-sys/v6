@@ -110,6 +110,11 @@ def test_generate_scripts_endpoint():
                         
                         print("   ✅ Script generation successful - Gemini AI integration working!")
                         print(f"   📝 Sample script title: '{first_script.get('script_title', 'N/A')}'")
+                        
+                        # Test scene continuity improvements (PRIORITY 1 from review request)
+                        print("\n   🔍 TESTING SCENE CONTINUITY IMPROVEMENTS:")
+                        test_scene_continuity(first_script)
+                        
                         return True
                     else:
                         print("   ❌ No scripts generated")
