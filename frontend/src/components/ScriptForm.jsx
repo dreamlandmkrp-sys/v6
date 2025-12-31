@@ -143,7 +143,6 @@ export const ScriptForm = ({ onGenerate, isGenerating }) => {
                 <SelectItem value="dramatic">Dramatic</SelectItem>
                 <SelectItem value="wholesome">Wholesome</SelectItem>
                 <SelectItem value="professional">Professional</SelectItem>
-                <SelectItem value="over-the-top">Over-the-top</SelectItem>
               </SelectContent>
             </Select>
           </div>
