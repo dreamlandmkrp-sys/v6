@@ -47,10 +47,10 @@ def test_generate_scripts_endpoint():
     # Test data as specified in the review request
     test_request = {
         "mode": "birthday",
-        "primaryName": "Sarah",
-        "guestCharacter": "Tom Hanks",
+        "primaryName": "Alex",
+        "guestCharacter": "Ryan Reynolds",
         "visualStyle": "cinematic",
-        "tone": "wholesome"
+        "tone": "fun"
     }
     
     print(f"   Request Body: {json.dumps(test_request, indent=2)}")
