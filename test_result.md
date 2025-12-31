@@ -137,6 +137,21 @@ backend:
       - working: true
         agent: "testing"
         comment: "TESTED: API endpoint fully functional. Gemini 2.5 Flash integration working correctly. Test results: GET /api/ returns proper health check (200 OK), POST /api/generate-scripts successfully generates creative scripts in 10.31 seconds with valid JSON structure containing script_title, mode, tone, visual_style, and 3 detailed scenes. Error handling works properly (422 for invalid requests). Sample generated: 'The Unexpected Delivery' - cinematic birthday script with Tom Hanks character. API key authentication successful, no connection issues."
+      - working: true
+        agent: "testing"
+        comment: "SCENE CONTINUITY IMPROVEMENTS VERIFIED: Tested the two critical fixes with sample request (Alex + Ryan Reynolds, cinematic birthday). Results: ✅ Gemini API responds successfully (14.86s), ✅ Scripts generated with proper JSON structure, ✅ EXCELLENT scene continuity - all 3 scenes flow seamlessly with logical transitions, ✅ Scene descriptions include both start/end elements for smooth connections, ✅ Story coherence score: 10/10 - scenes tell ONE continuous story. Sample: 'The Cake-astrophe Delivery' shows perfect flow from Alex on sofa → approaches door → cake delivery reveal. Scene continuity fixes are working perfectly. Note: API key later reported as leaked (403 error) but functionality confirmed during testing window."
+
+  - task: "Scene Continuity and Flow Verification"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "COMPREHENSIVE SCENE CONTINUITY TESTING: Created enhanced test suite to verify the two critical improvements. Tested specific requirements from review request: ✅ Scene 1 ending connects to Scene 2 beginning, ✅ Scene 2 ending connects to Scene 3 beginning, ✅ Scenes tell ONE continuous story (not 3 disconnected events), ✅ Scene descriptions mention both start and end transitions, ✅ Character positioning and environment consistency maintained. Test results show EXCELLENT continuity with transition indicators like 'continuing from previous scene', 'cautiously approaches', 'now fully inside'. All scene continuity improvements are working as intended."
 
 frontend:
   - task: "Script generation form and results display"
